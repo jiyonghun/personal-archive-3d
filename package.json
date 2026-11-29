@@ -1,0 +1,7 @@
+{
+  "name": "personal-archive-3d",
+  "private": true,
+  "version": "1.2.0",
+  "scripts": {"test": "node tests/prototype.cjs"},
+  "devDependencies": {"playwright": "1.62.1"}
+}

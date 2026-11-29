@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+dist/
+.env
+.env.*
+runtime/
+data/
+backups/
+credentials/
+secrets/
+*.sqlite*
+*.pem
+*.key
+test-results/

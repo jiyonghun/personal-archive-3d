@@ -1,0 +1,13 @@
+name: personal-archive-3d
+services:
+  web:
+    image: personal-archive-3d:prototype-1.2
+    build: .
+    ports:
+      - "127.0.0.1:${ARCHIVE_PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

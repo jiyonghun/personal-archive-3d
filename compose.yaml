@@ -1,13 +1,52 @@
-name: personal-archive-3d
+name: mundeuk-public
 services:
   web:
-    image: personal-archive-3d:prototype-1.2
-    build: .
+    image: mundeuk-public:web
+    build:
+      context: .
+      target: web
+    depends_on:
+      slides:
+        condition: service_healthy
     ports:
-      - "127.0.0.1:${ARCHIVE_PORT:-8080}:80"
+      - "127.0.0.1:${ARCHIVE_PORT:-8080}:8000"
+    environment:
+      ARCHIVE_PORT: "${ARCHIVE_PORT:-8080}"
+    volumes:
+      - archive_auth:/auth
+      - archive_data:/data
+      - slide_socket:/run/archive-slides:ro
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      test: ["CMD", "python", "-c", "import os,urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/api/health',headers={'Host':'127.0.0.1:'+os.environ['ARCHIVE_PORT']}),timeout=2).close()"]
       interval: 10s
       timeout: 3s
       retries: 3
+
+  slides:
+    image: mundeuk-public:slides
+    build:
+      context: .
+      target: slide-renderer
+    network_mode: none
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    pids_limit: 128
+    tmpfs:
+      - /tmp:size=384m,mode=1777
+    volumes:
+      - slide_socket:/run/archive-slides
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; assert Path('/run/archive-slides/render.sock').is_socket()"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+volumes:
+  slide_socket:
+  archive_auth:
+  archive_data:

@@ -1,0 +1,26 @@
+name: Server tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the web image
+        run: docker build --target web -t mundeuk-public:web .
+      - name: Run server tests offline
+        run: >-
+          docker run --rm --network none
+          --mount "type=bind,source=$PWD/tests,target=/app/tests,readonly"
+          mundeuk-public:web python -m unittest discover -s tests

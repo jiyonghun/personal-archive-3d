@@ -1,0 +1,141 @@
+.landing {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 60px 24px 100px;
+  color: #f7f1ed;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 87% 77%, #382846 0, transparent 48%),
+    radial-gradient(ellipse at 12% 13%, #211b35 0, transparent 55%),
+    #0e0c1b;
+}
+
+.landing-copy h1 {
+  margin: 0;
+  font-family: "Nanum Myeongjo", AppleMyungjo, "Batang", "Noto Serif CJK KR", serif;
+  font-size: clamp(88px, 11vw, 162px);
+  font-weight: 400;
+  line-height: 1.23;
+  letter-spacing: .035em;
+  text-indent: .035em;
+}
+
+.landing-copy p {
+  margin: clamp(20px, 3vh, 32px) 0 0;
+  color: #cbbfcd;
+  line-height: 1.85;
+  font-size: clamp(14px, 1.3vw, 19px);
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.landing-enter {
+  position: absolute;
+  bottom: max(5svh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: #d4c7d8;
+}
+
+.landing-enter svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.35;
+}
+
+.landing-enter:hover,
+.landing-enter:focus-visible {
+  color: #fff5ff;
+  border-color: #b5a2bd70;
+  background: #f2deff08;
+}
+
+.sky-layer, .horizon {
+  position: absolute;
+  pointer-events: none;
+}
+.sky-layer {
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+}
+#stars { z-index: -3; }
+#constellations { z-index: -1; }
+.horizon {
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+  mask-image: linear-gradient(100deg, transparent, #0009 28%, #000 68%);
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  width: 172%;
+  height: 99%;
+  left: -30%;
+  top: 80%;
+  border-radius: 50%;
+  transform: rotate(-11deg);
+  border-top: 1px solid #e4ceffbd;
+  background: linear-gradient(178deg, #a87cd14f, #4d316566 7%, #191322e8 28%, #0e0b17);
+  box-shadow: 0 -2px 5px #e1c7ff6e, 0 -7px 19px #b680f576, 0 -17px 47px #915bce57, inset 0 6px 17px #c394f02e;
+}
+.landing-copy { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) #stars { animation: star-drift 23s ease-in-out -4s infinite alternate; }
+  html:not(.reduced-motion) #constellations { animation: map-drift 12.5s ease-in-out -3.5s infinite alternate; }
+  html:not(.reduced-motion) .horizon::before { animation: horizon-drift 17s ease-in-out -4.5s infinite alternate; }
+  body.library-in-view :is(#stars, #constellations),
+  html:not(.reduced-motion) .library-in-view .horizon::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes star-drift {
+  from { transform: translate(-.4%, .2%); }
+  to { transform: translate(.6%, -.4%); }
+}
+@keyframes map-drift {
+  from { transform: translate(-.9%, .65%) rotate(-1.25deg); }
+  to { transform: translate(1.1%, -.7%) rotate(1.2deg); }
+}
+@keyframes horizon-drift {
+  from { transform: translateY(.5%) rotate(-11deg); }
+  to { transform: translateY(-1.5%) rotate(-9.5deg); }
+}
+
+.library-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  background: radial-gradient(ellipse 75% 480px at 61% -140px, #28203b, transparent 85%), var(--bg);
+}
+
+.library-shell:focus { outline: none; }
+
+.library-shell > .sidebar {
+  position: sticky;
+  inset: 0 auto auto 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.library-shell > .workspace { margin-left: 0; }
+
+body:not(.library-in-view) .mobile-add { display: none; }
+
+@media (max-width: 640px) {
+  .library-shell { display: block; }
+}

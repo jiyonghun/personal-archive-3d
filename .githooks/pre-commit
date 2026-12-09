@@ -1,5 +1,0 @@
-#!/bin/sh
-if [ "$(git symbolic-ref --quiet --short HEAD)" = main ]; then
-    echo "main에는 검증된 dev 커밋을 fast-forward로 승격하세요." >&2
-    exit 1
-fi

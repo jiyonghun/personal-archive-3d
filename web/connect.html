@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>ChatGPT 연결 · 문득</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="connect-page"><main><h1>ChatGPT 구독 연결</h1><p>허용한 본문을 OpenAI에 보내 요약하고, 별도로 허용한 스크린샷과 스캔 PDF 페이지를 읽을 수 있습니다. 요청에는 내 ChatGPT 플랜의 사용량이 적용됩니다.</p>
+<p id="status" role="status">연결 상태 확인 중…</p><button class="primary" id="login" hidden>Continue with ChatGPT</button>
+<p><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">ChatGPT 사용량 관리</a> · <a href="/#library">문득 자료함 열기</a></p></main>
+<script>
+const statusLine = document.querySelector('#status'), button = document.querySelector('#login');
+async function start() {
+  button.disabled = true;
+  try {
+    const s = await read('/api/ai/status');
+    const result = await read('/api/ai/login', {method:'POST', headers:{'X-Archive-CSRF':s.csrf}});
+    location.assign(result.url);
+  } catch (e) { statusLine.textContent = e.message; button.hidden=false; button.disabled=false; }
+}
+async function read(path, options) {
+  const res = await fetch(path,options);
+  if (!res.ok) throw new Error('연결 요청을 완료하지 못했습니다. 페이지를 다시 열어 주세요.');
+  return res.json();
+}
+button.onclick=start;
+(async () => {
+  const s=await read('/api/ai/status');
+  if (s.permitted) {
+    statusLine.textContent='ChatGPT 플랜 사용이 승인되었습니다. 문득 자료함에서 모델을 선택한 뒤 허용한 자료를 읽을 수 있습니다.';
+  } else {
+    statusLine.textContent=s.connected?'로그인은 완료됐습니다. 플랜 사용 권한을 승인해 주세요.':'본인 계정으로 로그인한 뒤 플랜 사용을 승인해 주세요.';
+    button.hidden=false;
+    if(location.hash==='#start') { history.replaceState(null,'','/connect.html'); await start(); }
+  }
+})().catch(()=>{statusLine.textContent='Docker 앱에 연결할 수 없습니다.';});
+</script></body></html>

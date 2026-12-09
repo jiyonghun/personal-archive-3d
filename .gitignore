@@ -12,3 +12,4 @@ secrets/
 *.pem
 *.key
 test-results/
+__pycache__/

@@ -2,3 +2,6 @@
 !Dockerfile
 !web/
 !web/**
+!server/
+!server/*.py
+!requirements.lock

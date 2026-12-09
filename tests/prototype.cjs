@@ -1,3 +1,4 @@
+const selectNavigation = require('./select-navigation.cjs');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,7 +7,7 @@ const fs = require('node:fs');
  try {
   const page = await browser.newPage({viewport:{width:1360,height:900}});
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(process.env.ARCHIVE_TEST_URL || 'http://127.0.0.1:8080');
+  await page.goto(new URL('?demo=1',process.env.ARCHIVE_TEST_URL || 'http://127.0.0.1:8080').href);
   await page.getByRole('button',{name:'브랜드 & 디자인 공간 들어가기',exact:true}).click();
   assert.match(await page.locator('#crumb').innerText(),/브랜드/);
   await page.locator('#back').click();
@@ -69,9 +70,9 @@ const fs = require('node:fs');
   }
   await page.locator('[data-action="close-modal"]').click();await page.locator('[data-action="close-detail"]').click();
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.compact-jobs').click();
+  await selectNavigation(page,'library','[data-view=jobs]');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await page.locator('.mobile-add').click();await page.locator('[data-upload-tab="text"]').click();
+  await page.locator('.add-main').click();await page.locator('[data-upload-tab="text"]').click();
   await page.locator('#text-content').fill('모바일 메모');await page.locator('#save-text').click();
   await row('새로운 메모').getByText('검색 가능',{exact:true}).waitFor();
   assert.equal(await page.locator('.job-record').count(),6);

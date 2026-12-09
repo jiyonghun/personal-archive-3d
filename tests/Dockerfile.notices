@@ -1,0 +1,8 @@
+ARG ARCHIVE_IMAGE=archive-notices:web
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS fixture_reader
+RUN pip install --only-binary=:all: --no-deps --no-cache-dir --target=/opt/notice-qa tesserocr==2.13.0
+ADD --chmod=0444 --checksum=sha256:6b85e11d9bbf07863b97b3523b1b112844c43e713df8b66418a081fd1060b3b2 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/kor.traineddata /opt/notice-qa/kor.traineddata
+FROM ${ARCHIVE_IMAGE}
+COPY --from=fixture_reader /opt/notice-qa /opt/notice-qa
+ENV PYTHONPATH=/app:/app/tests:/opt/notice-qa
+CMD ["uvicorn", "qa_notices_app:app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
